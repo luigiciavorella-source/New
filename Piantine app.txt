@@ -1,0 +1,98 @@
+import shutil
+
+# Percorso del file zip
+zip_path = "/mnt/data/prenotazioni_piantine.zip"
+
+# Struttura base del progetto React
+project_structure = {
+    "public/index.html": """<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prenotazioni Piantine</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>""",
+    
+    "src/App.jsx": """import React, { useState } from 'react';
+import jsPDF from 'jspdf';
+
+export default function App() {
+  const [cliente, setCliente] = useState('');
+  const [varieta, setVarieta] = useState('');
+  const [numero, setNumero] = useState('');
+  const [periodo, setPeriodo] = useState('');
+  const [prezzo, setPrezzo] = useState('');
+
+  const generaPDF = () => {
+    const doc = new jsPDF();
+    doc.text('Contratto Prenotazione Piantine', 10, 10);
+    doc.text(`Cliente: ${cliente}`, 10, 20);
+    doc.text(`Varietà: ${varieta}`, 10, 30);
+    doc.text(`Numero piante: ${numero}`, 10, 40);
+    doc.text(`Periodo consegna: ${periodo}`, 10, 50);
+    doc.text(`Prezzo: €${prezzo}`, 10, 60);
+    doc.save('contratto.pdf');
+  };
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'Arial' }}>
+      <h1>Prenotazioni Piantine</h1>
+      <input placeholder="Nome cliente" value={cliente} onChange={e => setCliente(e.target.value)} /><br />
+      <input placeholder="Varietà" value={varieta} onChange={e => setVarieta(e.target.value)} /><br />
+      <input placeholder="Numero piante" value={numero} onChange={e => setNumero(e.target.value)} /><br />
+      <input placeholder="Periodo consegna" value={periodo} onChange={e => setPeriodo(e.target.value)} /><br />
+      <input placeholder="Prezzo (€)" value={prezzo} onChange={e => setPrezzo(e.target.value)} /><br /><br />
+      <button onClick={generaPDF}>Genera PDF</button>
+    </div>
+  );
+}""",
+
+    "src/index.js": """import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+""",
+
+    "package.json": """{
+  "name": "prenotazioni-piantine",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "jspdf": "^2.5.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  }
+}"""
+}
+
+import os
+
+# Creazione struttura cartelle
+base_dir = "/mnt/data/prenotazioni_piantine"
+os.makedirs(base_dir, exist_ok=True)
+os.makedirs(os.path.join(base_dir, "public"), exist_ok=True)
+os.makedirs(os.path.join(base_dir, "src"), exist_ok=True)
+
+# Scrittura file
+for path, content in project_structure.items():
+    file_path = os.path.join(base_dir, path)
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+# Creazione file ZIP
+shutil.make_archive("/mnt/data/prenotazioni_piantine", 'zip', base_dir)
+
+zip_path
